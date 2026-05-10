@@ -18,6 +18,17 @@ function backendBaseUrl(): string | null {
   return DEFAULT_LOCAL;
 }
 
+/** `*.railway.internal` only works inside Railway — Vercel/serverless cannot use it. */
+function usesPrivateRailwayUrl(base: string): boolean {
+  const candidate = /^https?:\/\//i.test(base) ? base : `https://${base}`;
+  try {
+    const host = new URL(candidate).hostname.toLowerCase();
+    return host.endsWith(".railway.internal");
+  } catch {
+    return base.toLowerCase().includes("railway.internal");
+  }
+}
+
 function isLikelyNetworkError(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
   const msg = err.message.toLowerCase();
@@ -51,6 +62,18 @@ export async function POST(req: Request) {
         message:
           "Server configuration error: BACKEND_URL is not set. Add it under Project → Settings → Environment Variables on Vercel.",
         code: "BACKEND_URL_MISSING",
+      },
+      { status: 503 }
+    );
+  }
+
+  if (usesPrivateRailwayUrl(BACKEND_URL)) {
+    return NextResponse.json(
+      {
+        success: false,
+        code: "BACKEND_URL_PRIVATE_RAILWAY",
+        message:
+          "BACKEND_URL is set to a private Railway address (*.railway.internal). That only works inside Railway, not from Vercel. Fix: Railway → your backend service → Settings → Networking → enable “Generate Domain” or Public URL → copy the https://….up.railway.app link. In Vercel → Environment Variables → set BACKEND_URL to that exact https URL (no path, no trailing slash) → Redeploy.",
       },
       { status: 503 }
     );
