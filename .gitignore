@@ -1,0 +1,30 @@
+# Secrets — never commit
+backend/.env
+frontend/.env.local
+
+# Python
+backend/venv/
+backend/**/__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.eggs/
+dist/
+
+# Node / Next.js (also in frontend/.gitignore)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Logs & debug
+*.log
+npm-debug.log*
+.pytest_cache/
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
