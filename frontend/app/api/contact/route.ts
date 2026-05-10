@@ -1,9 +1,28 @@
 import { NextResponse } from "next/server";
 
-const BACKEND_URL =
-  process.env.BACKEND_URL?.replace(/\/$/, "") ?? "http://127.0.0.1:8000";
+const DEFAULT_LOCAL = "http://127.0.0.1:8000";
+
+function backendBaseUrl(): string | null {
+  const raw = process.env.BACKEND_URL?.trim();
+  if (raw) return raw.replace(/\/$/, "");
+  if (process.env.VERCEL) return null;
+  return DEFAULT_LOCAL;
+}
 
 export async function POST(req: Request) {
+  const BACKEND_URL = backendBaseUrl();
+  if (!BACKEND_URL) {
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "Server configuration error: BACKEND_URL is not set. Add it under Project → Settings → Environment Variables on Vercel.",
+        code: "BACKEND_URL_MISSING",
+      },
+      { status: 503 }
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -65,7 +84,7 @@ export async function POST(req: Request) {
         success: false,
         message:
           isAbort || isFetch
-            ? "Unable to reach the form server. Start the backend (uvicorn on port 8000) or set BACKEND_URL in .env.local."
+            ? "Unable to reach the API server. Set BACKEND_URL on Vercel to your deployed FastAPI URL (no trailing slash)."
             : "Something went wrong while sending your request.",
         code: "BACKEND_UNAVAILABLE",
       },

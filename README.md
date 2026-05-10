@@ -100,5 +100,36 @@ Copy `.env.example` to `.env` and fill in SMTP details for email notifications.
 
 ## Deployment
 
-- **Frontend** → Vercel (connect GitHub repo, set root directory to `frontend`)
-- **Backend** → Railway / Render / any Python host (set `ENVIRONMENT=production`)
+### Frontend (Vercel)
+
+The repo is a **monorepo**. Vercel should build only the Next.js app.
+
+1. Go to [vercel.com](https://vercel.com) → **Add New** → **Project** → import `senthilvel2002/seyam-infotech`.
+2. Under **Root Directory**, click **Edit** and set it to **`frontend`** (required).
+3. Framework: Next.js (auto-detected). Build: `npm run build`, output: default.
+4. **Environment variables** (Production, and Preview if needed):
+
+   | Name | Value |
+   |------|--------|
+   | `BACKEND_URL` | Public FastAPI URL, e.g. `https://your-api.onrender.com` — **no trailing slash** |
+
+   Without `BACKEND_URL`, the demo form shows a configuration error on Vercel (local dev still defaults to `http://127.0.0.1:8000`).
+
+5. Deploy. Your site will be at `https://<project>.vercel.app`. Add a custom domain under **Project → Settings → Domains** when ready.
+
+### Backend (contact API + email)
+
+Deploy the `backend` folder on **Render**, **Railway**, **Fly.io**, or any host that runs Python + Uvicorn. Example start command:
+
+```bash
+uvicorn main:app --host 0.0.0.0 --port $PORT
+```
+
+On Windows hosts without `$PORT`, use `--port 8000` or your provider’s documented port.
+
+Set env vars on the host from `backend/.env.example` (`SMTP_*`, `NOTIFY_EMAIL`, etc.). Use the service’s **public HTTPS URL** as `BACKEND_URL` in Vercel.
+
+### Notes
+
+- **`backend/.env`** is gitignored — recreate it on the server from `backend/.env.example`.
+- Demo flow: browser → Vercel `/api/contact` → server-side `fetch` to FastAPI (no browser CORS required for the form).
