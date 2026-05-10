@@ -1,0 +1,5 @@
+# Nixpacks (Railway) — Python is auto-detected from requirements.txt.
+# Railway: Service → Settings → Build → Builder → **Nixpacks** (not Railpack).
+
+[start]
+cmd = "uvicorn main:app --host 0.0.0.0 --port $PORT"

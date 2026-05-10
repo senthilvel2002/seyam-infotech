@@ -117,9 +117,22 @@ The repo is a **monorepo**. Vercel should build only the Next.js app.
 
 5. Deploy. Your site will be at `https://<project>.vercel.app`. Add a custom domain under **Project → Settings → Domains** when ready.
 
-### Backend (contact API + email)
+### Backend (Railway)
 
-Deploy the `backend` folder on **Render**, **Railway**, **Fly.io**, or any host that runs Python + Uvicorn. Example start command:
+If the build says **`start.sh not found`** or **Railpack** does not support **Python**:
+
+1. **Service → Settings → Source → Root Directory** → set to **`backend`** (not repo root).
+2. **Settings → Build → Builder** → choose **Nixpacks** (not Railpack), then redeploy.  
+   This repo includes **`backend/nixpacks.toml`** and **`backend/railway.toml`** so install + start are explicit.
+3. **Settings → Deploy → Custom Start Command** (only if needed):  
+   `uvicorn main:app --host 0.0.0.0 --port $PORT`
+4. Add environment variables from **`backend/.env.example`** (especially `SMTP_*`, `NOTIFY_EMAIL`).
+
+A **`backend/start.sh`** is included for builders that expect it; **`Procfile`** is a fallback for Heroku-style hosts.
+
+### Backend (Render, Fly.io, etc.)
+
+Deploy the `backend` folder on **Render**, **Fly.io**, or any host that runs Python + Uvicorn. Example start command:
 
 ```bash
 uvicorn main:app --host 0.0.0.0 --port $PORT

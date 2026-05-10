@@ -1,0 +1,2 @@
+# Shell scripts must use LF so Linux builders (Railway) can execute them
+backend/start.sh text eol=lf
